@@ -28,7 +28,7 @@ export function KpiCard({
   return (
     <div
       className="rounded-xl border border-slate-700/60 p-5 flex items-start gap-4 shadow-lg"
-      style={{ backgroundColor: "#111d30", border: "1px solid #1e3050", borderTopColor: style.border, borderTopWidth: 2 }}
+      style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border)", borderTopColor: style.border, borderTopWidth: 2 }}
     >
       <div
         className="p-2.5 rounded-xl shrink-0"

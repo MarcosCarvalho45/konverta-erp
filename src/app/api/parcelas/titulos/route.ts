@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 
 const querySchema = z.object({
   tipo: z.enum(["Despesa", "Receita", ""]).optional(),
-  status: z.string().optional(),
+  status: z.enum(["Pago", "Pendente", "Vencido", "Cancelado", ""]).optional(),
   dataInicio: z.string().optional(),
   dataFim: z.string().optional(),
   pagina: z.coerce.number().int().positive().default(1),

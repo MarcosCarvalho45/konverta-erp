@@ -87,12 +87,89 @@ model PlanoContas {
 }
 
 model Pessoa {
-  id        String  @id
-  nome      String
-  cpfCnpj   String?
+  id         String  @id
+  nome       String
+  cpfCnpj    String?
+  tipo       String
+  definicao  String
+  observacao String?
+  syncAt     DateTime @default(now())
+}
+
+model PessoaAnotacao {
+  id        String   @id @default(cuid())
+  pessoaId  String
+  texto     String
+  autor     String
+  createdAt DateTime @default(now())
+}
+
+model Orcamento {
+  id          String   @id @default(cuid())
+  numero      String   @unique
+  clienteNome String
+  clienteDoc  String?
+  descricao   String
+  itens       String
+  valorTotal  Float
+  status      String   @default("Rascunho")
+  validoAte   String?
+  observacao  String?
+  criadoPor   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Contrato {
+  id          String   @id @default(cuid())
+  numero      String   @unique
+  pessoaNome  String
+  pessoaDoc   String?
+  descricao   String
+  valorMensal Float?
+  dataInicio  String
+  dataFim     String?
+  status      String   @default("Ativo")
+  alertaDias  Int      @default(30)
+  observacao  String?
+  criadoPor   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Tarefa {
+  id            String   @id @default(cuid())
+  titulo        String
+  descricao     String?
+  prioridade    String   @default("Normal")
+  status        String   @default("Pendente")
+  responsavelId String?
+  prazo         String?
+  criadoPorId   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Meta {
+  id        String   @id @default(cuid())
   tipo      String
-  definicao String
-  syncAt    DateTime @default(now())
+  valor     Float
+  mes       Int
+  ano       Int
+  descricao String?
+  createdAt DateTime @default(now())
+  @@unique([tipo, mes, ano])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  userEmail  String
+  acao       String
+  entidade   String?
+  entidadeId String?
+  detalhes   String?
+  createdAt  DateTime @default(now())
 }
 
 model CentroDeCusto {

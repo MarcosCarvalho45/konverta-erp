@@ -75,7 +75,7 @@ export default function UsuariosPage() {
   }
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader title="Usuários" description="Gerencie os acessos ao ERP" />
 
       <div className="mb-4 flex items-center gap-3">
@@ -95,7 +95,7 @@ export default function UsuariosPage() {
       )}
 
       {showForm && (
-        <div className="mb-6 rounded-xl border border-slate-700/60 p-5" style={{ backgroundColor: "#111d30" }}>
+        <div className="mb-6 rounded-xl border border-slate-700/60 p-5" style={{ backgroundColor: "var(--bg-card)" }}>
           <h3 className="text-sm font-semibold text-slate-200 mb-4">Criar novo usuário</h3>
           <form onSubmit={criarUsuario} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -131,10 +131,10 @@ export default function UsuariosPage() {
       )}
 
       {/* Tabela */}
-      <div className="overflow-auto rounded-xl border border-slate-700/60" style={{ backgroundColor: "#111d30" }}>
+      <div className="overflow-auto rounded-xl border border-slate-700/60" style={{ backgroundColor: "var(--bg-card)" }}>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-700/60" style={{ backgroundColor: "#0b1322" }}>
+            <tr className="border-b border-slate-700/60" style={{ backgroundColor: "var(--bg-base)" }}>
               <th className="px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wide text-left">Usuário</th>
               <th className="px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wide text-left">E-mail</th>
               <th className="px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wide text-left">Perfil</th>

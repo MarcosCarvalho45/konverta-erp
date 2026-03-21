@@ -51,6 +51,18 @@ function normalize(raw: TituloPayload) {
 }
 
 export async function POST(req: NextRequest) {
+  // Validação de secret — se WEBHOOK_F360_SECRET estiver configurado, exige o valor
+  // F360 pode enviar via URL: .../titulos?secret=xxx  ou header X-Webhook-Secret
+  const expectedSecret = process.env.WEBHOOK_F360_SECRET;
+  if (expectedSecret) {
+    const provided =
+      req.headers.get("x-webhook-secret") ??
+      req.nextUrl.searchParams.get("secret");
+    if (provided !== expectedSecret) {
+      return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+    }
+  }
+
   try {
     const body = await req.json() as
       | TituloPayload

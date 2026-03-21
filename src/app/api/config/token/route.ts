@@ -84,6 +84,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("[config/token]", err);
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+    return NextResponse.json({ error: "Erro interno ao salvar token" }, { status: 500 });
   }
 }

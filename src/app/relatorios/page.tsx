@@ -13,6 +13,7 @@ type Relatorio = {
   status: string;
   criadoEm: string;
   arquivoUrl?: string;
+  nomeArquivo?: string;
 };
 
 const tiposRelatorio = [
@@ -38,14 +39,16 @@ export default function Relatorios() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tipo, dataInicio, dataFim }),
       });
-      const json = await r.json();
+      const json = await r.json() as { relatorioId: string; arquivoUrl?: string; nomeArquivo?: string; status?: string; error?: string };
       if (!r.ok) throw new Error(json.error ?? "Erro ao gerar relatório");
       setHistorico((prev) => [
         {
           id: json.relatorioId,
           tipo: tiposRelatorio.find((t) => t.value === tipo)?.label ?? tipo,
-          status: "processando",
+          status: json.status ?? "pronto",
           criadoEm: new Date().toISOString(),
+          arquivoUrl: json.arquivoUrl,
+          nomeArquivo: json.nomeArquivo,
         },
         ...prev,
       ]);
@@ -57,7 +60,7 @@ export default function Relatorios() {
   }
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader
         title="Relatórios"
         description="Gere relatórios contábeis e de conciliação"
@@ -116,9 +119,9 @@ export default function Relatorios() {
                   {rel.arquivoUrl && (
                     <a
                       href={rel.arquivoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-blue-400 hover:bg-blue-950/40 transition-colors"
+                      download={rel.nomeArquivo ?? "relatorio.csv"}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-950/40 transition-colors"
+                      title="Baixar CSV"
                     >
                       <Download size={15} />
                     </a>

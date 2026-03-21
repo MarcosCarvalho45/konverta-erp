@@ -43,7 +43,7 @@ export default function LoginPage() {
   return (
     <div
       className="min-h-screen flex items-center justify-center p-4"
-      style={{ backgroundColor: "#0b1322" }}
+      style={{ backgroundColor: "var(--bg-base)" }}
     >
       <div className="w-full max-w-sm">
         {/* Logo */}
@@ -58,7 +58,7 @@ export default function LoginPage() {
         {/* Card */}
         <div
           className="rounded-2xl border border-slate-700/60 p-6"
-          style={{ backgroundColor: "#111d30" }}
+          style={{ backgroundColor: "var(--bg-card)" }}
         >
           <form onSubmit={login} className="flex flex-col gap-4">
             <div>

@@ -23,10 +23,10 @@ export function DataTable<T>({
   rowKey,
 }: Props<T>) {
   return (
-    <div className="overflow-auto rounded-xl border border-slate-700/60" style={{ backgroundColor: "#111d30" }}>
+    <div className="overflow-auto rounded-xl border border-slate-700/60" style={{ backgroundColor: "var(--bg-card)" }}>
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-700/60" style={{ backgroundColor: "#0b1322" }}>
+          <tr className="border-b border-slate-700/60" style={{ backgroundColor: "var(--bg-base)" }}>
             {columns.map((col) => (
               <th
                 key={String(col.key)}
@@ -48,7 +48,7 @@ export function DataTable<T>({
               <tr key={i} className="border-b border-slate-700/40">
                 {columns.map((col) => (
                   <td key={String(col.key)} className="px-4 py-3">
-                    <div className="h-4 rounded animate-pulse" style={{ backgroundColor: "#1e3050" }} />
+                    <div className="h-4 rounded animate-pulse" style={{ backgroundColor: "var(--border)" }} />
                   </td>
                 ))}
               </tr>

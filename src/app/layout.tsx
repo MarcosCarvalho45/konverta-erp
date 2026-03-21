@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
 export const metadata: Metadata = {
   title: "Konverta ERP Comercial",
@@ -13,14 +14,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" style={{ backgroundColor: "#0b1322" }}>
-      <body style={{ margin: 0, display: "flex", minHeight: "100vh", backgroundColor: "#0b1322", color: "#f1f5f9" }}>
-        <Sidebar />
-        <main style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: "100vh", backgroundColor: "#0b1322", position: "relative" }}>
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", backgroundColor: "#0b1322", minHeight: "100vh" }}>
-            {children}
-          </div>
-        </main>
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        {/* Previne flash de tema errado antes da hidratação */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var t=localStorage.getItem('erp-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();`,
+          }}
+        />
+      </head>
+      <body style={{ margin: 0, display: "flex", minHeight: "100vh" }}>
+        <ThemeProvider>
+          <Sidebar />
+          <main style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: "100vh", position: "relative" }}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+              {children}
+            </div>
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import { CheckCircle, XCircle, Loader2, Settings, ShieldCheck, RefreshCw, Activity } from "lucide-react";
+import { CheckCircle, XCircle, Loader2, Settings, ShieldCheck, RefreshCw, Activity, Target } from "lucide-react";
 import { fmtDate } from "@/lib/utils";
 
 type ConexaoStatus = "idle" | "testando" | "ok" | "erro";
@@ -36,6 +36,14 @@ export default function Config() {
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
   const [syncErro, setSyncErro] = useState<string | null>(null);
 
+  const now = new Date();
+  const [metaAno, setMetaAno] = useState(now.getFullYear());
+  const [metaMes, setMetaMes] = useState(now.getMonth() + 1);
+  const [metaReceita, setMetaReceita] = useState("");
+  const [metaDespesa, setMetaDespesa] = useState("");
+  const [salvandoMeta, setSalvandoMeta] = useState(false);
+  const [metaMsg, setMetaMsg] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+
   useEffect(() => {
     fetch("/api/config/token")
       .then((r) => r.json())
@@ -48,7 +56,17 @@ export default function Config() {
       .then((r) => r.ok ? r.json() : null)
       .then((d: SyncStatus | null) => { if (d) setSyncStatus(d); })
       .catch(() => null);
-  }, []);
+
+    const ano = now.getFullYear();
+    const mes = now.getMonth() + 1;
+    fetch(`/api/metas?ano=${ano}&mes=${mes}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: { metaReceita: number | null; metaDespesa: number | null } | null) => {
+        if (d?.metaReceita) setMetaReceita(String(d.metaReceita));
+        if (d?.metaDespesa) setMetaDespesa(String(d.metaDespesa));
+      })
+      .catch(() => null);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function testarF360() {
     setF360Status("testando");
@@ -111,6 +129,42 @@ export default function Config() {
     }
   }
 
+  async function salvarMetas() {
+    setSalvandoMeta(true);
+    setMetaMsg(null);
+    const erros: string[] = [];
+    const saves: Promise<void>[] = [];
+
+    if (metaReceita) {
+      saves.push(
+        fetch("/api/metas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "Receita", valor: Number(metaReceita), mes: metaMes, ano: metaAno }),
+        }).then((r) => { if (!r.ok) erros.push("Receita"); })
+      );
+    }
+    if (metaDespesa) {
+      saves.push(
+        fetch("/api/metas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tipo: "Despesa", valor: Number(metaDespesa), mes: metaMes, ano: metaAno }),
+        }).then((r) => { if (!r.ok) erros.push("Despesa"); })
+      );
+    }
+
+    await Promise.all(saves);
+    setSalvandoMeta(false);
+    if (erros.length > 0) {
+      setMetaMsg({ tipo: "erro", texto: `Erro ao salvar: ${erros.join(", ")}` });
+    } else {
+      setMetaMsg({ tipo: "ok", texto: "Metas salvas com sucesso!" });
+    }
+  }
+
+  const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
   function fmtDateTime(iso: string | null): string {
     if (!iso) return "—";
     const d = new Date(iso);
@@ -118,7 +172,7 @@ export default function Config() {
   }
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader
         title="Configurações"
         description="Gerencie integrações e credenciais"
@@ -126,7 +180,7 @@ export default function Config() {
 
       <div className="max-w-2xl flex flex-col gap-6">
         {/* F360 Token */}
-        <div className="border border-slate-700/60 rounded-xl p-6" style={{ backgroundColor: "#111d30" }}>
+        <div className="border border-slate-700/60 rounded-xl p-6" style={{ backgroundColor: "var(--bg-card)" }}>
           <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 bg-orange-600/20 border border-blue-600/30 rounded-lg flex items-center justify-center">
               <Settings size={16} className="text-blue-400" />
@@ -208,7 +262,7 @@ export default function Config() {
         </div>
 
         {/* Status da Integração F360 */}
-        <div className="border border-slate-700/60 rounded-xl p-6" style={{ backgroundColor: "#111d30" }}>
+        <div className="border border-slate-700/60 rounded-xl p-6" style={{ backgroundColor: "var(--bg-card)" }}>
           <div className="flex items-center gap-3 mb-4">
             <div className="w-8 h-8 bg-orange-600/20 border border-orange-600/30 rounded-lg flex items-center justify-center">
               <Activity size={16} className="text-orange-400" />
@@ -221,19 +275,19 @@ export default function Config() {
 
           {syncStatus && (
             <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "#0b1322", border: "1px solid #1e3050" }}>
+              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "var(--bg-base)", border: "1px solid #1e3050" }}>
                 <p className="text-xs text-slate-400">Clientes / Fornecedores</p>
                 <p className="text-lg font-bold text-slate-100">{syncStatus.totalPessoas}</p>
               </div>
-              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "#0b1322", border: "1px solid #1e3050" }}>
+              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "var(--bg-base)", border: "1px solid #1e3050" }}>
                 <p className="text-xs text-slate-400">Centros de Custo</p>
                 <p className="text-lg font-bold text-slate-100">{syncStatus.totalCentros}</p>
               </div>
-              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "#0b1322", border: "1px solid #1e3050" }}>
+              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "var(--bg-base)", border: "1px solid #1e3050" }}>
                 <p className="text-xs text-slate-400">Contas Bancárias</p>
                 <p className="text-lg font-bold text-slate-100">{syncStatus.totalContas}</p>
               </div>
-              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "#0b1322", border: "1px solid #1e3050" }}>
+              <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: "var(--bg-base)", border: "1px solid #1e3050" }}>
                 <p className="text-xs text-slate-400">Títulos (webhook)</p>
                 <p className="text-lg font-bold text-slate-100">{syncStatus.totalTitulos}</p>
               </div>
@@ -272,6 +326,88 @@ export default function Config() {
           <p className="text-xs text-slate-500 mt-2">
             Busca clientes, centros de custo e contas bancárias do F360 e armazena localmente.
             Títulos financeiros chegam automaticamente via webhook.
+          </p>
+        </div>
+
+        {/* Metas Mensais */}
+        <div className="border border-slate-700/60 rounded-xl p-6" style={{ backgroundColor: "var(--bg-card)" }}>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-8 h-8 bg-orange-600/20 border border-orange-600/30 rounded-lg flex items-center justify-center">
+              <Target size={16} className="text-orange-400" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-200">Metas Mensais</h2>
+              <p className="text-xs text-slate-400">Define metas de receita e despesa por mês</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">Mês</label>
+              <select
+                value={metaMes}
+                onChange={(e) => { setMetaMes(Number(e.target.value)); setMetaMsg(null); }}
+                className="w-full px-3 py-2 rounded-lg text-sm text-slate-200 border border-slate-600 bg-slate-800 focus:outline-none focus:border-orange-500"
+              >
+                {MESES.map((m, i) => (
+                  <option key={i + 1} value={i + 1}>{m}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">Ano</label>
+              <input
+                type="number"
+                value={metaAno}
+                onChange={(e) => { setMetaAno(Number(e.target.value)); setMetaMsg(null); }}
+                min={2020}
+                max={2100}
+                className="w-full px-3 py-2 rounded-lg text-sm text-slate-200 border border-slate-600 bg-slate-800 focus:outline-none focus:border-orange-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">Meta de Receita (R$)</label>
+              <input
+                type="number"
+                value={metaReceita}
+                onChange={(e) => { setMetaReceita(e.target.value); setMetaMsg(null); }}
+                placeholder="Ex: 80000"
+                min={0}
+                className="w-full px-3 py-2 rounded-lg text-sm text-slate-200 border border-slate-600 bg-slate-800 focus:outline-none focus:border-orange-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">Limite de Despesa (R$)</label>
+              <input
+                type="number"
+                value={metaDespesa}
+                onChange={(e) => { setMetaDespesa(e.target.value); setMetaMsg(null); }}
+                placeholder="Ex: 50000"
+                min={0}
+                className="w-full px-3 py-2 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-orange-500 border border-slate-600 bg-slate-800"
+              />
+            </div>
+          </div>
+
+          {metaMsg && (
+            <p className={`mb-3 text-sm px-3 py-2 rounded-lg border ${metaMsg.tipo === "ok" ? "text-emerald-400 bg-emerald-950/40 border-emerald-800/60" : "text-red-400 bg-red-950/40 border-red-800/60"}`}>
+              {metaMsg.texto}
+            </p>
+          )}
+
+          <button
+            onClick={salvarMetas}
+            disabled={salvandoMeta || (!metaReceita && !metaDespesa)}
+            className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-medium hover:bg-orange-700 disabled:opacity-50 transition-colors"
+          >
+            {salvandoMeta && <Loader2 size={14} className="animate-spin" />}
+            Salvar Metas
+          </button>
+          <p className="text-xs text-slate-500 mt-2">
+            As metas aparecem no Dashboard como barras de progresso. Você pode definir metas para qualquer mês do ano.
           </p>
         </div>
 

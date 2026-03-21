@@ -15,6 +15,7 @@ import { KpiCard } from "@/components/KpiCard";
 import { DataTable, Column } from "@/components/DataTable";
 import { PageHeader } from "@/components/PageHeader";
 import { fmt } from "@/lib/utils";
+import { Target } from "lucide-react";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Pessoa = Record<string, any>;
@@ -31,6 +32,15 @@ type ParcelaVencida = {
   dataVencimento: string;
   valor: number;
   status: string;
+};
+
+type MetasData = {
+  realReceita: number;
+  realDespesa: number;
+  metaReceita: number | null;
+  metaDespesa: number | null;
+  progressoReceita: number | null;
+  progressoDespesa: number | null;
 };
 
 type DashboardData = {
@@ -68,6 +78,7 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [metas, setMetas] = useState<MetasData | null>(null);
 
   useEffect(() => {
     fetch("/api/dashboard")
@@ -78,10 +89,16 @@ export default function Dashboard() {
       .then(setData)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
+
+    const now = new Date();
+    fetch(`/api/metas?ano=${now.getFullYear()}&mes=${now.getMonth() + 1}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: MetasData | null) => { if (d) setMetas(d); })
+      .catch(() => null);
   }, []);
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader
         title="Dashboard"
         description="Visão geral do sistema F360"
@@ -133,6 +150,54 @@ export default function Dashboard() {
         />
       </div>
 
+      {/* Metas do Mês */}
+      {metas && (metas.metaReceita || metas.metaDespesa) && (
+        <div className="mb-8">
+          <div className="flex items-center gap-2 mb-3">
+            <Target size={16} className="text-slate-400" />
+            <h2 className="text-base font-semibold text-slate-200">Metas do Mês</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {metas.metaReceita && (
+              <div className="rounded-xl border border-slate-700/60 p-4" style={{ backgroundColor: "var(--bg-card)" }}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-slate-300">Meta de Receita</span>
+                  <span className="text-xs font-semibold text-emerald-400">{metas.progressoReceita ?? 0}%</span>
+                </div>
+                <div className="w-full rounded-full h-2 mb-2" style={{ backgroundColor: "var(--border)" }}>
+                  <div
+                    className="h-2 rounded-full transition-all"
+                    style={{ width: `${Math.min(metas.progressoReceita ?? 0, 100)}%`, backgroundColor: "#34d399" }}
+                  />
+                </div>
+                <div className="flex justify-between text-xs text-slate-500">
+                  <span>{fmt(metas.realReceita)} realizado</span>
+                  <span>Meta: {fmt(metas.metaReceita)}</span>
+                </div>
+              </div>
+            )}
+            {metas.metaDespesa && (
+              <div className="rounded-xl border border-slate-700/60 p-4" style={{ backgroundColor: "var(--bg-card)" }}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-slate-300">Meta de Despesa</span>
+                  <span className={`text-xs font-semibold ${(metas.progressoDespesa ?? 0) >= 100 ? "text-red-400" : "text-amber-400"}`}>{metas.progressoDespesa ?? 0}%</span>
+                </div>
+                <div className="w-full rounded-full h-2 mb-2" style={{ backgroundColor: "var(--border)" }}>
+                  <div
+                    className="h-2 rounded-full transition-all"
+                    style={{ width: `${Math.min(metas.progressoDespesa ?? 0, 100)}%`, backgroundColor: (metas.progressoDespesa ?? 0) >= 100 ? "#f87171" : "#fb923c" }}
+                  />
+                </div>
+                <div className="flex justify-between text-xs text-slate-500">
+                  <span>{fmt(metas.realDespesa)} realizado</span>
+                  <span>Limite: {fmt(metas.metaDespesa)}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Contas Bancárias */}
       {(data?.contasBancarias?.length ?? 0) > 0 && (
         <div className="mb-8">
@@ -143,7 +208,7 @@ export default function Dashboard() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {data!.contasBancarias.map((c: ContaBancaria) => (
-              <div key={c.Id} className="rounded-xl border border-slate-700/60 p-4 flex items-start gap-3" style={{ backgroundColor: "#111d30" }}>
+              <div key={c.Id} className="rounded-xl border border-slate-700/60 p-4 flex items-start gap-3" style={{ backgroundColor: "var(--bg-card)" }}>
                 <div className="p-2 rounded-lg shrink-0" style={{ background: "linear-gradient(135deg, #7a2f08 0%, #f26522 100%)" }}>
                   <Landmark size={16} className="text-white" />
                 </div>

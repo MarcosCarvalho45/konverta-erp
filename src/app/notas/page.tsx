@@ -96,7 +96,7 @@ export default function Notas() {
   useEffect(() => { buscar(); }, [buscar]);
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader title="Notas Fiscais" description="NFe e NFSe emitidas e recebidas" />
 
       {erro && (

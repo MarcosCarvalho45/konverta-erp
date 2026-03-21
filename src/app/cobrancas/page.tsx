@@ -69,7 +69,7 @@ export default function Cobrancas() {
   ];
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader title="Cobranças" description="Emitir cobranças via PIX, Boleto ou BoleCode" />
 
       {!ITAU_CONFIGURADO && (
@@ -170,7 +170,7 @@ export default function Cobrancas() {
               <p className="text-sm text-slate-400 mb-4">{resultado.pagador}</p>
 
               {resultado.qrCode && (
-                <div className="rounded-xl p-4 mb-4" style={{ backgroundColor: "#0b1322", border: "1px solid #334155" }}>
+                <div className="rounded-xl p-4 mb-4" style={{ backgroundColor: "var(--bg-base)", border: "1px solid #334155" }}>
                   <p className="text-xs text-slate-400 mb-2 font-medium">Payload PIX</p>
                   <p className="text-xs font-mono break-all text-slate-300 select-all">
                     {resultado.qrCode}

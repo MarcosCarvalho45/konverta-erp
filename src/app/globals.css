@@ -1,8 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
+/* ── Tema escuro (padrão) ─────────────────────────────────── */
 :root {
-  /* Konverta brand: navy escuro + laranja */
   --bg-base: #0b1322;
   --bg-card: #111d30;
   --bg-card-hover: #172236;
@@ -15,8 +15,56 @@
   --accent: #f26522;
   --accent-hover: #d4541a;
   --navy: #0d1b3e;
+  --sidebar-bg: #070e1c;
+  --sidebar-text: #94a3b8;
+  --sidebar-active: #f26522;
+  --scrollbar: #334155;
+  --scrollbar-hover: #475569;
 }
 
+/* ── Tema claro ───────────────────────────────────────────── */
+[data-theme="light"] {
+  --bg-base: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --bg-input: #ffffff;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --accent: #f26522;
+  --accent-hover: #d4541a;
+  --navy: #0d1b3e;
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #94a3b8;
+  --sidebar-active: #f26522;
+  --scrollbar: #cbd5e1;
+  --scrollbar-hover: #94a3b8;
+}
+
+/* ── Overrides Tailwind para light mode ───────────────────── */
+[data-theme="light"] .text-slate-100 { color: #0f172a; }
+[data-theme="light"] .text-slate-200 { color: #1e293b; }
+[data-theme="light"] .text-slate-300 { color: #334155; }
+[data-theme="light"] .text-slate-400 { color: #475569; }
+[data-theme="light"] .text-slate-500 { color: #64748b; }
+[data-theme="light"] .text-slate-600 { color: #94a3b8; }
+
+[data-theme="light"] .border-slate-700,
+[data-theme="light"] [class*="border-slate-7"] { border-color: #e2e8f0 !important; }
+
+[data-theme="light"] .bg-slate-800,
+[data-theme="light"] .bg-slate-800\/60 { background-color: #f1f5f9 !important; }
+[data-theme="light"] .bg-slate-700 { background-color: #e2e8f0 !important; }
+[data-theme="light"] .bg-slate-900 { background-color: #f8fafc !important; }
+
+[data-theme="light"] .hover\:bg-slate-800:hover { background-color: #e2e8f0 !important; }
+[data-theme="light"] .hover\:bg-slate-700:hover { background-color: #cbd5e1 !important; }
+
+[data-theme="light"] .ring-1 { --tw-ring-color: #e2e8f0; }
+
+/* ── Base ─────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -24,59 +72,51 @@
 html {
   margin: 0;
   padding: 0;
-  background-color: #0b1322;
+  background-color: var(--bg-base);
+}
+
+[data-theme="dark"] html,
+:root {
   color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
 }
 
 body {
   margin: 0;
   padding: 0;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background-color: #0b1322 !important;
-  color: #f1f5f9;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-/* Garante fundo escuro em todos os wrappers de página */
 main,
 main > div,
 #__next,
 [data-nextjs-scroll-focus-boundary] {
-  background-color: #0b1322;
+  background-color: var(--bg-base);
 }
 
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #475569;
-}
-
-/* Inputs e selects com tema dark por padrão */
+/* ── Inputs ───────────────────────────────────────────────── */
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.8);
 }
 
-/* Dark card padrão */
-.card-dark {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.2);
 }
 
-/* Input dark padrão */
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
@@ -109,11 +149,17 @@ label {
   font-weight: 500;
 }
 
-/* Tab group dark */
+/* ── Components ───────────────────────────────────────────── */
+.card-dark {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
 .tab-group {
   display: flex;
   gap: 0.25rem;
-  background-color: rgba(15, 23, 42, 0.8);
+  background-color: var(--bg-base);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.25rem;

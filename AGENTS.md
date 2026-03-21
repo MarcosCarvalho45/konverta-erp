@@ -1,5 +1,3 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Konverta ERP — Contexto para Agentes
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+Este é um projeto ERP Next.js 16 com App Router e Tailwind CSS v4. As APIs, convenções e estrutura de arquivos são padrão. Consulte CLAUDE.md para detalhes do projeto.

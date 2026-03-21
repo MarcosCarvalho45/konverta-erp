@@ -57,7 +57,7 @@ export default function Pagamentos() {
   ];
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader
         title="Pagamentos"
         description="Realize pagamentos via PIX, TED ou boleto"

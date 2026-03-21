@@ -99,7 +99,7 @@ export default function Financeiro() {
   const totalPages = Math.ceil(total / 50);
 
   return (
-    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "var(--bg-base)" }}>
       <PageHeader
         title="Financeiro"
         description="Contas a pagar e receber"
@@ -161,20 +161,22 @@ export default function Financeiro() {
       </FilterBar>
 
       {/* Totais */}
-      <div className="flex gap-4 my-4">
-        <div className="flex items-center gap-2 bg-emerald-950/40 border border-emerald-800/60 rounded-xl px-4 py-3">
-          <TrendingUp size={16} className="text-emerald-400" />
-          <div>
-            <p className="text-xs text-emerald-400 font-medium">Receitas filtradas</p>
-            <p className="text-base font-bold text-emerald-300">{fmt(totalReceitas)}</p>
+      <div className="grid grid-cols-2 gap-4 my-4 max-w-md">
+        <div className="rounded-xl p-4 flex flex-col gap-1" style={{ backgroundColor: "var(--bg-card)", border: "2px solid #10b981" }}>
+          <div className="flex items-center gap-2">
+            <TrendingUp size={14} className="text-emerald-400 shrink-0" />
+            <span className="text-xs font-medium text-emerald-400 uppercase tracking-wide">Receitas</span>
           </div>
+          <p className="text-xl font-bold text-emerald-400">{fmt(totalReceitas)}</p>
+          <p className="text-xs text-slate-500">no filtro atual</p>
         </div>
-        <div className="flex items-center gap-2 bg-red-950/40 border border-red-800/60 rounded-xl px-4 py-3">
-          <TrendingDown size={16} className="text-red-400" />
-          <div>
-            <p className="text-xs text-red-400 font-medium">Despesas filtradas</p>
-            <p className="text-base font-bold text-red-300">{fmt(totalDespesas)}</p>
+        <div className="rounded-xl p-4 flex flex-col gap-1" style={{ backgroundColor: "var(--bg-card)", border: "2px solid #ef4444" }}>
+          <div className="flex items-center gap-2">
+            <TrendingDown size={14} className="text-red-400 shrink-0" />
+            <span className="text-xs font-medium text-red-400 uppercase tracking-wide">Despesas</span>
           </div>
+          <p className="text-xl font-bold text-red-400">{fmt(totalDespesas)}</p>
+          <p className="text-xs text-slate-500">no filtro atual</p>
         </div>
       </div>
 

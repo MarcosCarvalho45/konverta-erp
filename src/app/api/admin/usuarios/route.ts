@@ -3,6 +3,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
 
 async function requireAdmin(req: NextRequest) {
   const session = await getSession(req);
@@ -33,7 +34,7 @@ const createSchema = z.object({
 
 // POST — cria usuário
 export async function POST(req: NextRequest) {
-  const { error } = await requireAdmin(req);
+  const { session: adminSession, error } = await requireAdmin(req);
   if (error) return error;
 
   const body = await req.json() as unknown;
@@ -53,6 +54,15 @@ export async function POST(req: NextRequest) {
   const user = await db.user.create({
     data: { email, name, password: hash, role },
     select: { id: true, email: true, name: true, role: true, ativo: true, createdAt: true },
+  });
+
+  await logAudit({
+    userId: adminSession!.sub,
+    userEmail: adminSession!.email,
+    acao: "criar_usuario",
+    entidade: "User",
+    entidadeId: user.id,
+    detalhes: `${email} (${role})`,
   });
 
   return NextResponse.json({ ok: true, user }, { status: 201 });
@@ -86,6 +96,20 @@ export async function PATCH(req: NextRequest) {
     where: { id },
     data: { ...(role !== undefined ? { role } : {}), ...(ativo !== undefined ? { ativo } : {}) },
     select: { id: true, email: true, name: true, role: true, ativo: true, createdAt: true },
+  });
+
+  const detalhes = [
+    role !== undefined ? `role: ${role}` : null,
+    ativo !== undefined ? `ativo: ${ativo}` : null,
+  ].filter(Boolean).join(", ");
+
+  await logAudit({
+    userId: session!.sub,
+    userEmail: session!.email,
+    acao: "alterar_usuario",
+    entidade: "User",
+    entidadeId: id,
+    detalhes,
   });
 
   return NextResponse.json({ ok: true, user: updated });
