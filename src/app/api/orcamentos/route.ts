@@ -33,12 +33,17 @@ async function nextNumero(): Promise<string> {
 }
 
 export async function GET(req: NextRequest) {
-  const status = req.nextUrl.searchParams.get("status") ?? "";
-  const orcamentos = await db.orcamento.findMany({
-    where: status ? { status } : {},
-    orderBy: { createdAt: "desc" },
-  });
-  return NextResponse.json({ items: orcamentos, total: orcamentos.length });
+  try {
+    const status = req.nextUrl.searchParams.get("status") ?? "";
+    const orcamentos = await db.orcamento.findMany({
+      where: status ? { status } : {},
+      orderBy: { createdAt: "desc" },
+    });
+    return NextResponse.json({ items: orcamentos, total: orcamentos.length });
+  } catch (err) {
+    console.error("[GET /api/orcamentos]", err);
+    return NextResponse.json({ error: "Erro ao buscar orçamentos", items: [], total: 0 }, { status: 500 });
+  }
 }
 
 export async function POST(req: NextRequest) {

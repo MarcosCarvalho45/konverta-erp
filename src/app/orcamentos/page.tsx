@@ -76,8 +76,11 @@ export default function Orcamentos() {
       const params = new URLSearchParams();
       if (statusFiltro) params.set("status", statusFiltro);
       const r = await fetch(`/api/orcamentos?${params}`);
+      if (!r.ok) return;
       const json = await r.json() as { items: Orcamento[] };
       setData(json.items ?? []);
+    } catch {
+      setData([]);
     } finally {
       setLoading(false);
     }
