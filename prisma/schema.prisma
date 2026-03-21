@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model F360Token {
+  id        String   @id @default("singleton")
+  jwt       String
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+}
+
+model ItauToken {
+  id        String   @id @default("singleton")
+  jwt       String
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+}
+
+model Relatorio {
+  id         String    @id @default(cuid())
+  f360Id     String    @unique
+  tipo       String
+  status     String    @default("processando")
+  parametros String
+  arquivoUrl String?
+  webhookAt  DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model Cobranca {
+  id          String    @id @default(cuid())
+  tipo        String
+  txid        String?   @unique
+  bankSlipId  String?
+  stripeId    String?
+  valor       Float
+  status      String    @default("pendente")
+  pagadorNome String
+  pagadorDoc  String?
+  vencimento  String?
+  qrCode      String?
+  qrCodeImage String?
+  pdfUrl      String?
+  webhookAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Pagamento {
+  id           String   @id @default(cuid())
+  tipo         String
+  e2eId        String?
+  paymentId    String?
+  valor        Float
+  status       String   @default("pendente")
+  destNome     String
+  destDoc      String?
+  destChavePix String?
+  destBanco    String?
+  destAgencia  String?
+  destConta    String?
+  codigoBarras String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ApiLog {
+  id         String   @id @default(cuid())
+  sistema    String
+  endpoint   String
+  method     String
+  statusCode Int?
+  duration   Int?
+  error      String?
+  createdAt  DateTime @default(now())
+}
+
+model PlanoContas {
+  id   String @id
+  nome String
+  tipo String
+}
+
+model Pessoa {
+  id        String  @id
+  nome      String
+  cpfCnpj   String?
+  tipo      String
+  definicao String
+  syncAt    DateTime @default(now())
+}
+
+model CentroDeCusto {
+  id    String  @id
+  nome  String
+  ativo Boolean @default(true)
+  syncAt DateTime @default(now())
+}
+
+model ContaBancaria {
+  id      String  @id
+  nome    String
+  banco   String?
+  agencia String?
+  conta   String?
+  saldo   Float?
+  syncAt  DateTime @default(now())
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      String   @default("user")  // "admin" | "user"
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Titulo {
+  id              String   @id           // ID do F360
+  tipo            String                 // Receita | Despesa
+  descricao       String
+  nomePessoa      String?
+  empresa         String?
+  planoDeContas   String?
+  centroDeCusto   String?
+  valor           Float
+  dataVencimento  String
+  dataEmissao     String?
+  dataPagamento   String?
+  status          String
+  numeroDocumento String?
+  observacao      String?
+  tipoTitulo      String?               // Boleto, NF, etc.
+  rawJson         String                // payload original do webhook
+  webhookAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

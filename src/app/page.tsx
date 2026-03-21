@@ -1,65 +1,206 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import {
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+  AlertTriangle,
+  Users,
+  Layers,
+  Info,
+  Landmark,
+} from "lucide-react";
+import { KpiCard } from "@/components/KpiCard";
+import { DataTable, Column } from "@/components/DataTable";
+import { PageHeader } from "@/components/PageHeader";
+import { fmt } from "@/lib/utils";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Pessoa = Record<string, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CentroDeCusto = Record<string, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ContaBancaria = Record<string, any>;
+
+type ParcelaVencida = {
+  id: string;
+  tipo: string;
+  descricao: string;
+  fornecedor: string;
+  dataVencimento: string;
+  valor: number;
+  status: string;
+};
+
+type DashboardData = {
+  totalDespesas: number;
+  totalReceitas: number;
+  saldo: number;
+  qtdVencidas: number;
+  parcelasVencidas: ParcelaVencida[];
+  pessoas: Pessoa[];
+  centrosDeCusto: CentroDeCusto[];
+  contasBancarias: ContaBancaria[];
+  totalTitulos?: number;
+  aviso?: string | null;
+};
+
+const pessoasCols: Column<Pessoa>[] = [
+  { key: "Nome", label: "Nome / Razão Social", render: (r) => r.RazaoSocial || r.Nome || "—" },
+  { key: "CpfCnpj", label: "CPF / CNPJ", render: (r) => r.CpfCnpj || "—" },
+  { key: "Definicao", label: "Categoria", render: (r) => (
+    <span className="text-xs font-medium" style={{ color: r.Definicao === "Cliente" ? "#34d399" : r.Definicao === "Fornecedor" ? "#60a5fa" : "#94a3b8" }}>
+      {r.Definicao || "—"}
+    </span>
+  )},
+  { key: "Tipo", label: "Tipo", render: (r) => <span className="text-xs text-slate-400">{r.Tipo || "—"}</span> },
+  { key: "Email", label: "E-mail", render: (r) => r.Email || "—" },
+  { key: "Telefone", label: "Telefone", render: (r) => r.Telefone || "—" },
+];
+
+const centrosCols: Column<CentroDeCusto>[] = [
+  { key: "CentroDeCustoId", label: "ID", render: (r) => <span className="text-xs font-mono text-slate-500">{String(r.CentroDeCustoId || "—").slice(0, 8)}…</span> },
+  { key: "Nome", label: "Nome", render: (r) => r.Nome || "—" },
+];
+
+export default function Dashboard() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/dashboard")
+      .then((r) => {
+        if (!r.ok) throw new Error("Erro ao carregar dados");
+        return r.json();
+      })
+      .then(setData)
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex-1 p-6 overflow-auto" style={{ backgroundColor: "#0b1322" }}>
+      <PageHeader
+        title="Dashboard"
+        description="Visão geral do sistema F360"
+      />
+
+      {error && (
+        <div className="mb-6 flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-amber-400" style={{ backgroundColor: "rgba(120,53,15,0.2)", border: "1px solid rgba(146,64,14,0.5)" }}>
+          <AlertTriangle size={16} className="shrink-0" />
+          <span>{error} — Verifique o token F360 nas Configurações.</span>
+        </div>
+      )}
+
+      {data?.aviso && (
+        <div className="mb-6 flex items-center gap-3 rounded-xl px-4 py-3 text-sm" style={{ color: "#f26522", backgroundColor: "rgba(242,101,34,0.08)", border: "1px solid rgba(242,101,34,0.25)" }}>
+          <Info size={16} className="shrink-0" />
+          <span>{data.aviso}</span>
+        </div>
+      )}
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+        <KpiCard
+          label="Total Receitas"
+          valor={loading ? "..." : fmt(data?.totalReceitas ?? 0)}
+          icon={TrendingUp}
+          accent="green"
+          descricao="Mês atual"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <KpiCard
+          label="Total Despesas"
+          valor={loading ? "..." : fmt(data?.totalDespesas ?? 0)}
+          icon={TrendingDown}
+          accent="red"
+          descricao="Mês atual"
+        />
+        <KpiCard
+          label="Saldo Projetado"
+          valor={loading ? "..." : fmt(data?.saldo ?? 0)}
+          icon={Wallet}
+          accent={data && data.saldo < 0 ? "red" : "blue"}
+          descricao="Receitas - Despesas"
+        />
+        <KpiCard
+          label="Pessoas Cadastradas"
+          valor={loading ? "..." : String(data?.pessoas?.length ?? 0)}
+          icon={Users}
+          accent="purple"
+          descricao="Clientes e fornecedores"
+        />
+      </div>
+
+      {/* Contas Bancárias */}
+      {(data?.contasBancarias?.length ?? 0) > 0 && (
+        <div className="mb-8">
+          <div className="flex items-center gap-2 mb-3">
+            <Landmark size={16} className="text-slate-400" />
+            <h2 className="text-base font-semibold text-slate-200">Contas Bancárias</h2>
+            <span className="text-xs text-slate-500 ml-1">({data!.contasBancarias.length} contas)</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            {data!.contasBancarias.map((c: ContaBancaria) => (
+              <div key={c.Id} className="rounded-xl border border-slate-700/60 p-4 flex items-start gap-3" style={{ backgroundColor: "#111d30" }}>
+                <div className="p-2 rounded-lg shrink-0" style={{ background: "linear-gradient(135deg, #7a2f08 0%, #f26522 100%)" }}>
+                  <Landmark size={16} className="text-white" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-200 truncate">{c.Nome}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{c.TipoDeConta}</p>
+                  {c.NumeroBanco && (
+                    <p className="text-xs text-slate-500 mt-0.5 font-mono">
+                      Banco {c.NumeroBanco} · Ag {c.Agencia}-{c.DigitoAgencia} · CC {c.Conta}-{c.DigitoConta}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+
+      {/* Pessoas */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-3">
+          <Users size={16} className="text-slate-400" />
+          <h2 className="text-base font-semibold text-slate-200">
+            Pessoas — Clientes e Fornecedores
+          </h2>
+          {!loading && data?.pessoas && (
+            <span className="text-xs text-slate-500 ml-1">({data.pessoas.length} registros)</span>
+          )}
         </div>
-      </main>
+        <DataTable
+          columns={pessoasCols}
+          data={data?.pessoas ?? []}
+          loading={loading}
+          rowKey={(r) => String(r.Id ?? r.id ?? Math.random())}
+          emptyMessage="Nenhuma pessoa encontrada no F360."
+        />
+      </div>
+
+      {/* Centros de Custo */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <Layers size={16} className="text-slate-400" />
+          <h2 className="text-base font-semibold text-slate-200">
+            Centros de Custo
+          </h2>
+          {!loading && data?.centrosDeCusto && (
+            <span className="text-xs text-slate-500 ml-1">({data.centrosDeCusto.length} registros)</span>
+          )}
+        </div>
+        <DataTable
+          columns={centrosCols}
+          data={data?.centrosDeCusto ?? []}
+          loading={loading}
+          rowKey={(r) => String(r.CentroDeCustoId ?? Math.random())}
+          emptyMessage="Nenhum centro de custo encontrado no F360."
+        />
+      </div>
     </div>
   );
 }
