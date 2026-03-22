@@ -87,13 +87,31 @@ model PlanoContas {
 }
 
 model Pessoa {
-  id         String  @id
+  id         String   @id
   nome       String
   cpfCnpj    String?
   tipo       String
   definicao  String
+  email      String?
+  telefone   String?
   observacao String?
+  statusCrm  String   @default("Lead")
   syncAt     DateTime @default(now())
+}
+
+model Negocio {
+  id                    String   @id @default(cuid())
+  pessoaId              String
+  pessoaNome            String
+  titulo                String
+  produto               String?
+  valor                 Float?
+  responsavel           String
+  status                String   @default("Lead")
+  dataFechamentoPrevista String?
+  observacao            String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 }
 
 model PessoaAnotacao {

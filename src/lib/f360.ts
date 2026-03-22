@@ -47,14 +47,19 @@ async function f360Fetch<T>(
   const token = await getValidToken();
   const start = Date.now();
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15_000);
+
   const res = await fetch(`${BASE_URL}${endpoint}`, {
     ...options,
+    signal: controller.signal,
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
       ...(options.headers ?? {}),
     },
   });
+  clearTimeout(timeoutId);
 
   const duration = Date.now() - start;
 
@@ -194,6 +199,8 @@ export type PessoaF360 = {
   CpfCnpj?: string;
   Tipo?: string;
   Definicao?: string;
+  Email?: string;
+  Telefone?: string;
 };
 
 export type CentroDeCustoF360 = {

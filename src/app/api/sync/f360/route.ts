@@ -29,6 +29,8 @@ export async function POST(req: NextRequest) {
             cpfCnpj: p.CpfCnpj ?? null,
             tipo: p.Tipo ?? "Pessoa",
             definicao: p.Definicao ?? "",
+            email: p.Email ?? null,
+            telefone: p.Telefone ?? null,
             syncAt: new Date(),
           },
           update: {
@@ -36,6 +38,8 @@ export async function POST(req: NextRequest) {
             cpfCnpj: p.CpfCnpj ?? null,
             tipo: p.Tipo ?? "Pessoa",
             definicao: p.Definicao ?? "",
+            email: p.Email ?? null,
+            telefone: p.Telefone ?? null,
             syncAt: new Date(),
           },
         });

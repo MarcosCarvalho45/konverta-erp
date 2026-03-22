@@ -25,6 +25,7 @@ import {
   CheckSquare,
   Calendar,
   ShieldCheck,
+  Kanban,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -85,34 +86,31 @@ export function Sidebar() {
 
   const navGroups: NavGroup[] = [
     {
+      label: "CRM",
       items: [
-        { href: "/", label: "Dashboard", icon: LayoutDashboard },
-        { href: "/alertas", label: "Alertas", icon: Bell, badge: alertCount },
-        { href: "/fluxo-caixa", label: "Fluxo de Caixa", icon: TrendingUp },
+        { href: "/pipeline", label: "Pipeline", icon: Kanban },
+        { href: "/pessoas", label: "Pessoas", icon: Users2 },
+        { href: "/orcamentos", label: "Orçamentos", icon: FileCheck },
+        { href: "/contratos", label: "Contratos", icon: ScrollText },
+        { href: "/tarefas", label: "Tarefas", icon: CheckSquare },
       ],
     },
     {
       label: "Financeiro",
       items: [
+        { href: "/", label: "Dashboard", icon: LayoutDashboard },
+        { href: "/alertas", label: "Alertas", icon: Bell, badge: alertCount },
+        { href: "/fluxo-caixa", label: "Fluxo de Caixa", icon: TrendingUp },
         { href: "/financeiro", label: "Financeiro", icon: FileText },
-        { href: "/cartoes", label: "Cartões", icon: CreditCard },
-        { href: "/notas", label: "Notas Fiscais", icon: Receipt },
         { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
-      ],
-    },
-    {
-      label: "Comercial",
-      items: [
-        { href: "/pessoas", label: "CRM / Pessoas", icon: Users2 },
-        { href: "/orcamentos", label: "Orçamentos", icon: FileCheck },
-        { href: "/contratos", label: "Contratos", icon: ScrollText },
-        { href: "/tarefas", label: "Tarefas", icon: CheckSquare },
-        { href: "/calendario", label: "Calendário", icon: Calendar },
       ],
     },
     {
       label: "Operacional",
       items: [
+        { href: "/calendario", label: "Calendário", icon: Calendar },
+        { href: "/cartoes", label: "Cartões", icon: CreditCard },
+        { href: "/notas", label: "Notas Fiscais", icon: Receipt },
         { href: "/cobrancas", label: "Cobranças", icon: ArrowDownCircle },
         { href: "/pagamentos", label: "Pagamentos", icon: ArrowUpCircle },
       ],

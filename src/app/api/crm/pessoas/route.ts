@@ -9,17 +9,36 @@ const patchSchema = z.object({
 
 export async function GET(req: NextRequest) {
   const tipo = req.nextUrl.searchParams.get("tipo") ?? "";
+  const definicao = req.nextUrl.searchParams.get("definicao") ?? "";
   const busca = req.nextUrl.searchParams.get("busca") ?? "";
 
   const pessoas = await db.pessoa.findMany({
     where: {
       ...(tipo ? { tipo: { contains: tipo } } : {}),
-      ...(busca ? { nome: { contains: busca } } : {}),
+      ...(definicao ? { definicao: { contains: definicao } } : {}),
+      ...(busca ? {
+        OR: [
+          { nome: { contains: busca } },
+          { cpfCnpj: { contains: busca } },
+          { email: { contains: busca } },
+        ],
+      } : {}),
     },
     orderBy: { nome: "asc" },
   });
 
-  return NextResponse.json({ items: pessoas, total: pessoas.length });
+  // Contagem de anotações por pessoa
+  const ids = pessoas.map((p) => p.id);
+  const counts = await db.pessoaAnotacao.groupBy({
+    by: ["pessoaId"],
+    where: { pessoaId: { in: ids } },
+    _count: { id: true },
+  });
+  const countMap = Object.fromEntries(counts.map((c) => [c.pessoaId, c._count.id]));
+
+  const items = pessoas.map((p) => ({ ...p, totalAnotacoes: countMap[p.id] ?? 0 }));
+
+  return NextResponse.json({ items, total: items.length });
 }
 
 export async function PATCH(req: NextRequest) {
