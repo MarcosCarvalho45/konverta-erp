@@ -99,19 +99,51 @@ model Pessoa {
   syncAt     DateTime @default(now())
 }
 
+model EmpresaCrm {
+  id         String   @id @default(cuid())
+  nome       String
+  cnpj       String?
+  segmento   String?
+  site       String?
+  telefone   String?
+  email      String?
+  endereco   String?
+  cidade     String?
+  estado     String?
+  observacao String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ContatoCrm {
+  id         String   @id @default(cuid())
+  empresaId  String?
+  empresaNome String?
+  nome       String
+  cargo      String?
+  email      String?
+  telefone   String?
+  cpf        String?
+  observacao String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
 model Negocio {
-  id                    String   @id @default(cuid())
-  pessoaId              String
-  pessoaNome            String
-  titulo                String
-  produto               String?
-  valor                 Float?
-  responsavel           String
-  status                String   @default("Lead")
+  id                     String   @id @default(cuid())
+  empresaId              String?
+  empresaNome            String
+  contatoId              String?
+  contatoNome            String
+  titulo                 String
+  produto                String?
+  valor                  Float?
+  responsavel            String
+  status                 String   @default("Lead")
   dataFechamentoPrevista String?
-  observacao            String?
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  observacao             String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 }
 
 model PessoaAnotacao {

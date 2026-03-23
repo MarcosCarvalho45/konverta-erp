@@ -11,8 +11,10 @@ import { useRouter } from "next/navigation";
 
 type Negocio = {
   id: string;
-  pessoaId: string;
-  pessoaNome: string;
+  empresaId: string | null;
+  empresaNome: string;
+  contatoId: string | null;
+  contatoNome: string;
   titulo: string;
   produto: string | null;
   valor: number | null;
@@ -23,6 +25,9 @@ type Negocio = {
   createdAt: string;
   updatedAt: string;
 };
+
+type Empresa = { id: string; nome: string };
+type Contato = { id: string; nome: string; empresaId: string | null; cargo: string | null };
 
 const ESTAGIOS = [
   { key: "Lead",        label: "Lead",        cor: "#64748b", icon: Target },
@@ -36,18 +41,21 @@ const ESTAGIOS = [
 type Estagio = typeof ESTAGIOS[number]["key"];
 
 const FORM_VAZIO = {
-  pessoaId: "", pessoaNome: "", titulo: "", produto: "",
-  valor: "", responsavel: "", status: "Lead" as Estagio,
-  dataFechamentoPrevista: "", observacao: "",
+  empresaId: "", empresaNome: "", contatoId: "", contatoNome: "",
+  titulo: "", produto: "", valor: "", responsavel: "",
+  status: "Lead" as Estagio, dataFechamentoPrevista: "", observacao: "",
 };
 
 export default function Pipeline() {
   const router = useRouter();
   const [negocios, setNegocios] = useState<Negocio[]>([]);
+  const [empresas, setEmpresas] = useState<Empresa[]>([]);
+  const [contatos, setContatos] = useState<Contato[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(FORM_VAZIO);
   const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [movendo, setMovendo] = useState<string | null>(null);
 
@@ -65,13 +73,42 @@ export default function Pipeline() {
 
   useEffect(() => { carregar(); }, [carregar]);
 
+  useEffect(() => {
+    fetch("/api/crm/empresas?")
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: { items: Empresa[] } | null) => { if (d) setEmpresas(d.items ?? []); })
+      .catch(() => null);
+    fetch("/api/crm/contatos?")
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: { items: Contato[] } | null) => { if (d) setContatos(d.items ?? []); })
+      .catch(() => null);
+  }, []);
+
   function setField(k: keyof typeof form, v: string) {
     setForm((f) => ({ ...f, [k]: v }));
   }
 
+  const contatosFiltrados = form.empresaId
+    ? contatos.filter((c) => c.empresaId === form.empresaId)
+    : contatos;
+
+  function onEmpresaChange(id: string) {
+    const emp = empresas.find((e) => e.id === id);
+    setForm((f) => ({ ...f, empresaId: id, empresaNome: emp?.nome ?? "", contatoId: "", contatoNome: "" }));
+  }
+
+  function onContatoChange(id: string) {
+    const c = contatos.find((c) => c.id === id);
+    setForm((f) => ({ ...f, contatoId: id, contatoNome: c?.nome ?? "" }));
+  }
+
   async function criarNegocio() {
-    if (!form.pessoaNome || !form.titulo || !form.responsavel) return;
+    if (!form.empresaId || !form.contatoId || !form.titulo || !form.responsavel) {
+      setErro("Empresa, contato, título e responsável são obrigatórios");
+      return;
+    }
     setSalvando(true);
+    setErro(null);
     try {
       const r = await fetch("/api/crm/negocios", {
         method: "POST",
@@ -79,10 +116,9 @@ export default function Pipeline() {
         body: JSON.stringify({
           ...form,
           valor: form.valor ? Number(form.valor) : undefined,
-          pessoaId: form.pessoaId || "manual",
         }),
       });
-      if (!r.ok) return;
+      if (!r.ok) { setErro("Erro ao criar negócio"); return; }
       await carregar();
       setForm(FORM_VAZIO);
       setShowForm(false);
@@ -183,13 +219,26 @@ export default function Pipeline() {
             <div className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block mb-1">Cliente / Empresa *</label>
-                  <input type="text" value={form.pessoaNome} onChange={(e) => setField("pessoaNome", e.target.value)} placeholder="Nome do cliente" />
+                  <label className="block mb-1">Empresa *</label>
+                  <select value={form.empresaId} onChange={(e) => onEmpresaChange(e.target.value)}>
+                    <option value="">— Selecione —</option>
+                    {empresas.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
+                  </select>
                 </div>
                 <div>
-                  <label className="block mb-1">Título do negócio *</label>
-                  <input type="text" value={form.titulo} onChange={(e) => setField("titulo", e.target.value)} placeholder="Ex: Plano Anual Premium" />
+                  <label className="block mb-1">Contato *</label>
+                  <select value={form.contatoId} onChange={(e) => onContatoChange(e.target.value)} disabled={!form.empresaId && contatosFiltrados.length === 0}>
+                    <option value="">— Selecione —</option>
+                    {contatosFiltrados.map((c) => (
+                      <option key={c.id} value={c.id}>{c.nome}{c.cargo ? ` (${c.cargo})` : ""}</option>
+                    ))}
+                  </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block mb-1">Título do negócio *</label>
+                <input type="text" value={form.titulo} onChange={(e) => setField("titulo", e.target.value)} placeholder="Ex: Plano Anual Premium" />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -226,13 +275,15 @@ export default function Pipeline() {
                 <textarea value={form.observacao} onChange={(e) => setField("observacao", e.target.value)} rows={2} placeholder="Contexto, próximos passos..." />
               </div>
 
+              {erro && <p className="text-sm text-red-400 bg-red-950/40 border border-red-800/60 rounded-lg px-3 py-2">{erro}</p>}
+
               <div className="flex gap-3 pt-1">
                 <button onClick={() => setShowForm(false)} className="flex-1 px-4 py-2 border border-slate-600 text-slate-300 rounded-lg text-sm hover:bg-slate-700 transition-colors">
                   Cancelar
                 </button>
                 <button
                   onClick={criarNegocio}
-                  disabled={salvando || !form.pessoaNome || !form.titulo || !form.responsavel}
+                  disabled={salvando || !form.empresaId || !form.contatoId || !form.titulo || !form.responsavel}
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg text-sm font-medium hover:bg-orange-700 disabled:opacity-50 transition-colors"
                 >
                   {salvando && <Loader2 size={14} className="animate-spin" />}
@@ -295,8 +346,9 @@ export default function Pipeline() {
                           opacity: dragging === n.id ? 0.5 : 1,
                         }}
                       >
-                        {/* Nome do cliente */}
-                        <p className="text-xs font-medium mb-0.5" style={{ color: estagio.cor }}>{n.pessoaNome}</p>
+                        {/* Empresa / Contato */}
+                        <p className="text-xs font-medium mb-0.5" style={{ color: estagio.cor }}>{n.empresaNome}</p>
+                        <p className="text-xs text-slate-500 mb-0.5">{n.contatoNome}</p>
                         <p className="text-sm font-semibold text-slate-200 leading-snug mb-2">{n.titulo}</p>
 
                         {n.produto && (
@@ -359,7 +411,7 @@ export default function Pipeline() {
 
                         <div className="flex gap-1 mt-2">
                           <button
-                            onClick={() => router.push(`/orcamentos?cliente=${encodeURIComponent(n.pessoaNome)}`)}
+                            onClick={() => router.push(`/orcamentos?cliente=${encodeURIComponent(n.empresaNome)}`)}
                             className="text-xs text-slate-500 hover:text-orange-400 transition-colors"
                           >
                             + Orçamento

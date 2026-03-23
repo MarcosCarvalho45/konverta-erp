@@ -26,6 +26,8 @@ import {
   Calendar,
   ShieldCheck,
   Kanban,
+  Building2,
+  UserPlus,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -89,7 +91,9 @@ export function Sidebar() {
       label: "CRM",
       items: [
         { href: "/pipeline", label: "Pipeline", icon: Kanban },
-        { href: "/pessoas", label: "Pessoas", icon: Users2 },
+        { href: "/empresas", label: "Empresas", icon: Building2 },
+        { href: "/contatos", label: "Contatos", icon: UserPlus },
+        { href: "/pessoas", label: "Clientes F360", icon: Users2 },
         { href: "/orcamentos", label: "Orçamentos", icon: FileCheck },
         { href: "/contratos", label: "Contratos", icon: ScrollText },
         { href: "/tarefas", label: "Tarefas", icon: CheckSquare },

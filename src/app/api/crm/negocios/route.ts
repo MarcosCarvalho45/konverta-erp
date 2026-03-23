@@ -6,8 +6,10 @@ import { getSession } from "@/lib/auth";
 const ESTAGIOS = ["Lead", "Qualificado", "Proposta", "Negociação", "Ganho", "Perdido"] as const;
 
 const createSchema = z.object({
-  pessoaId: z.string(),
-  pessoaNome: z.string(),
+  empresaId: z.string().min(1),
+  empresaNome: z.string().min(1),
+  contatoId: z.string().min(1),
+  contatoNome: z.string().min(1),
   titulo: z.string().min(1),
   produto: z.string().optional(),
   valor: z.number().optional(),
@@ -34,13 +36,13 @@ export async function GET(req: NextRequest) {
 
   const status = req.nextUrl.searchParams.get("status") ?? "";
   const responsavel = req.nextUrl.searchParams.get("responsavel") ?? "";
-  const pessoaId = req.nextUrl.searchParams.get("pessoaId") ?? "";
+  const empresaId = req.nextUrl.searchParams.get("empresaId") ?? "";
 
   const negocios = await db.negocio.findMany({
     where: {
       ...(status ? { status } : {}),
       ...(responsavel ? { responsavel: { contains: responsavel } } : {}),
-      ...(pessoaId ? { pessoaId } : {}),
+      ...(empresaId ? { empresaId } : {}),
     },
     orderBy: { updatedAt: "desc" },
   });
@@ -57,13 +59,6 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   const negocio = await db.negocio.create({ data: parsed.data });
-
-  // Atualiza statusCrm da pessoa para o estágio do negócio
-  await db.pessoa.update({
-    where: { id: parsed.data.pessoaId },
-    data: { statusCrm: parsed.data.status },
-  }).catch(() => null);
-
   return NextResponse.json({ ok: true, negocio }, { status: 201 });
 }
 
@@ -77,14 +72,6 @@ export async function PATCH(req: NextRequest) {
 
   const { id, ...data } = parsed.data;
   const negocio = await db.negocio.update({ where: { id }, data });
-
-  // Sincroniza statusCrm da pessoa quando status do negócio muda
-  if (data.status) {
-    await db.pessoa.update({
-      where: { id: negocio.pessoaId },
-      data: { statusCrm: data.status },
-    }).catch(() => null);
-  }
 
   return NextResponse.json({ ok: true, negocio });
 }
