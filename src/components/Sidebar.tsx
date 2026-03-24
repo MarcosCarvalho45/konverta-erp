@@ -28,6 +28,9 @@ import {
   Kanban,
   Building2,
   UserPlus,
+  LogIn,
+  Trophy,
+  Dumbbell,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -88,12 +91,11 @@ export function Sidebar() {
 
   const navGroups: NavGroup[] = [
     {
-      label: "CRM",
+      label: "Comercial",
       items: [
         { href: "/pipeline", label: "Pipeline", icon: Kanban },
         { href: "/empresas", label: "Empresas", icon: Building2 },
         { href: "/contatos", label: "Contatos", icon: UserPlus },
-        { href: "/pessoas", label: "Clientes F360", icon: Users2 },
         { href: "/orcamentos", label: "Orçamentos", icon: FileCheck },
         { href: "/contratos", label: "Contratos", icon: ScrollText },
         { href: "/tarefas", label: "Tarefas", icon: CheckSquare },
@@ -107,12 +109,16 @@ export function Sidebar() {
         { href: "/fluxo-caixa", label: "Fluxo de Caixa", icon: TrendingUp },
         { href: "/financeiro", label: "Financeiro", icon: FileText },
         { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
+        { href: "/calendario", label: "Calendário", icon: Calendar },
+        { href: "/pessoas", label: "Clientes F360", icon: Users2 },
       ],
     },
     {
       label: "Operacional",
       items: [
-        { href: "/calendario", label: "Calendário", icon: Calendar },
+        { href: "/entradas", label: "Entradas", icon: LogIn },
+        { href: "/gamificacao", label: "Gamificação", icon: Trophy },
+        { href: "/personais", label: "Controle de Personais", icon: Dumbbell },
         { href: "/cartoes", label: "Cartões", icon: CreditCard },
         { href: "/notas", label: "Notas Fiscais", icon: Receipt },
         { href: "/cobrancas", label: "Cobranças", icon: ArrowDownCircle },
