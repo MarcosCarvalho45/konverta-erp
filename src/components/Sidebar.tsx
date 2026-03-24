@@ -164,7 +164,7 @@ export function Sidebar() {
           <div key={gi}>
             {/* Group label */}
             {group.label && !collapsed && (
-              <p className="text-xs font-semibold uppercase tracking-widest px-3 pt-3 pb-1" style={{ color: "#2a3a50" }}>
+              <p className="text-xs font-semibold uppercase tracking-widest px-3 pt-3 pb-1" style={{ color: "#3d5070", letterSpacing: "0.1em" }}>
                 {group.label}
               </p>
             )}

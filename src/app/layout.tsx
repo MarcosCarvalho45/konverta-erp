@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
+import { TopBar } from "@/components/TopBar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 export const metadata: Metadata = {
@@ -26,8 +27,9 @@ export default function RootLayout({
       <body style={{ margin: 0, display: "flex", minHeight: "100vh" }}>
         <ThemeProvider>
           <Sidebar />
-          <main style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: "100vh", position: "relative" }}>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+          <main style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: "100vh", overflow: "hidden" }}>
+            <TopBar />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "auto" }}>
               {children}
             </div>
           </main>
